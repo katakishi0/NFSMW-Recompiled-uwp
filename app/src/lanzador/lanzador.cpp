@@ -99,7 +99,7 @@ constexpr const char* kAjustesConReinicio[] = {"nfsmw_msaa", "nfsmw_limite_fps",
 
 std::filesystem::path DesdeUtf8(const std::string& s) { return std::u8string(s.begin(), s.end()); }
 
-std::filesystem::path CarpetaExtraccion() { return rex::filesystem::GetExecutableFolder() / "game_root"; }
+std::filesystem::path CarpetaExtraccion() { return sistema::PastaDados() / "game_root"; }
 
 bool EsIso(const std::filesystem::path& p) {
   // A document opened through Android's picker (JuegoGuardado): always an image, it is the only file it picks.

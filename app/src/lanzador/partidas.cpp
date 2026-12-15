@@ -1,6 +1,7 @@
 // nfsmw - gestor de partidas guardadas (ver partidas.h).
 
 #include "partidas.h"
+#include "sistema.h"
 
 #include <rex/cvar.h>
 #include <rex/filesystem.h>
@@ -25,7 +26,7 @@ fs::path Datos() {
   return rex::filesystem::GetUserFolder() / "nfsmw";
 }
 
-fs::path Copias() { return rex::filesystem::GetExecutableFolder() / "saves"; }
+fs::path Copias() { return sistema::PastaDados() / "saves"; }
 
 std::string Fecha(const fs::path& p) {
   std::error_code ec;

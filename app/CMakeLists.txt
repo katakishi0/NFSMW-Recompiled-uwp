@@ -5,6 +5,11 @@
 cmake_minimum_required(VERSION 3.25)
 project(nfsmw LANGUAGES CXX)
 
+option(NFSMW_UWP "Build the packaged Windows/Xbox UWP target" OFF)
+if(CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
+  set(NFSMW_UWP ON CACHE BOOL "Build the packaged Windows/Xbox UWP target" FORCE)
+endif()
+
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -156,8 +161,13 @@ if(WIN32)
         set_source_files_properties(${NFSMW_PROPIOS} PROPERTIES COMPILE_OPTIONS "-g;-gcodeview")
         target_link_options(nfsmw PRIVATE "-g" "-Wl,/DEBUG")
     endif()
-    # Dialogo nativo de ficheros del lanzador (IFileOpenDialog) y ShellExecute.
-    target_link_libraries(nfsmw PRIVATE ole32 shell32 uuid winhttp)
+    # Desktop dialogs and ShellExecute are unavailable to the UWP target.
+    if(NFSMW_UWP)
+        target_compile_definitions(nfsmw PRIVATE NFSMW_UWP=1)
+        target_link_libraries(nfsmw PRIVATE winhttp)
+    else()
+        target_link_libraries(nfsmw PRIVATE ole32 shell32 uuid winhttp)
+    endif()
     # Full symbols (CodeView) of the native renderer in the PDB: without them the profiler only sees the public
     # symbols, and all the code in anonymous namespaces shows up under the name of the preceding public symbol.
     # Debug info only; it does not change the generated code.
@@ -315,9 +325,14 @@ if(WIN32)
         INCLUDE_DIRECTORIES "${CMAKE_CURRENT_BINARY_DIR}/generado;${CMAKE_CURRENT_SOURCE_DIR}/resources")
     target_sources(nfsmw PRIVATE ${NFSMW_RC})
     # nfsmw.exe: picks the edition's module and runs it (anfitrion/main.cpp).
-    add_executable(nfsmw_anfitrion WIN32 anfitrion/main.cpp ${NFSMW_RC})
+    if(NFSMW_UWP)
+        add_executable(nfsmw_anfitrion WIN32 anfitrion/main_uwp.cpp ${NFSMW_RC})
+        target_compile_definitions(nfsmw_anfitrion PRIVATE NFSMW_UWP=1)
+    else()
+        add_executable(nfsmw_anfitrion WIN32 anfitrion/main.cpp ${NFSMW_RC})
+        target_link_libraries(nfsmw_anfitrion PRIVATE shell32)
+    endif()
     set_target_properties(nfsmw_anfitrion PROPERTIES OUTPUT_NAME nfsmw)
-    target_link_libraries(nfsmw_anfitrion PRIVATE shell32)
     add_executable(nfsmw_inicio WIN32 stub/main.cpp ${NFSMW_RC})
     set_target_properties(nfsmw_inicio PROPERTIES OUTPUT_NAME "NFSMW Recomp")
 endif()

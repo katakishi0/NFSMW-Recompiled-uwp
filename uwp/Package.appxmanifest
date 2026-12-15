@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         IgnorableNamespaces="uap">
+  <Identity Name="Katakishi.NFSMWRecompiledUwp" Publisher="CN=Katakishi" Version="0.1.0.0" />
+  <Properties>
+    <DisplayName>NFSMW Recompiled UWP</DisplayName>
+    <PublisherDisplayName>Katakishi</PublisherDisplayName>
+    <Logo>assets/logo-mw.png</Logo>
+  </Properties>
+  <Resources><Resource Language="en-us" /></Resources>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Applications>
+    <Application Id="App" Executable="nfsmw.exe" EntryPoint="NFSMW.App">
+      <uap:VisualElements DisplayName="NFSMW Recompiled UWP" Description="Need for Speed Most Wanted recompiled port" BackgroundColor="#101010" Square150x150Logo="assets/logo-mw.png" Square44x44Logo="assets/logo-mw-small.png" />
+    </Application>
+  </Applications>
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <uap:Capability Name="removableStorage" />
+  </Capabilities>
+</Package>

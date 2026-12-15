@@ -15,8 +15,10 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#if !defined(NFSMW_UWP)
 #include <shellapi.h>
 #include <shobjidl.h>
+#endif
 #elif defined(__ANDROID__)
 // Android also defines __linux__: it has to go first, because zenity, xdg-open, xrandr and fork() do not apply.
 #include <SDL3/SDL.h>
@@ -31,7 +33,9 @@ namespace {
 // Las rutas viajan en UTF-8 por los cvars; en Windows hacen falta en UTF-16.
 std::filesystem::path DesdeUtf8(const std::string& s) { return std::u8string(s.begin(), s.end()); }
 
-#if defined(_WIN32)
+#if defined(_WIN32) && defined(NFSMW_UWP)
+std::filesystem::path Dialogo(const std::filesystem::path&, bool) { return {}; }
+#elif defined(_WIN32)
 // IFileOpenDialog: el dialogo moderno de Windows, para ficheros y carpetas.
 std::filesystem::path Dialogo(const std::filesystem::path& inicial, bool carpeta) {
   const HRESULT com = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
@@ -126,7 +130,9 @@ std::filesystem::path ElegirIso(const std::filesystem::path& inicial) { return D
 std::filesystem::path ElegirCarpeta(const std::filesystem::path& inicial) { return Dialogo(inicial, true); }
 
 void Abrir(const std::string& destino) {
-#if defined(_WIN32)
+#if defined(_WIN32) && defined(NFSMW_UWP)
+  (void)destino;
+#elif defined(_WIN32)
   const std::wstring w = DesdeUtf8(destino).wstring();
   ShellExecuteW(nullptr, L"open", w.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
 #elif defined(__ANDROID__)
@@ -173,6 +179,14 @@ std::string DescargarTexto(const std::string& url) {
   return cuerpo;
 }
 
+std::filesystem::path PastaDados() {
+#if defined(NFSMW_UWP)
+  return rex::filesystem::GetUserFolder();
+#else
+  return rex::filesystem::GetExecutableFolder();
+#endif
+}
+
 void ExportarLog() {
 #if defined(__ANDROID__)
   // NfsmwActivity.exportLogs (app/android) writes the report and opens the share sheet; it returns at once.
@@ -190,13 +204,17 @@ void ExportarLog() {
   env->DeleteLocalRef(clase);
   env->DeleteLocalRef(activity);
 #else
-  Abrir(rex::path_to_utf8(rex::filesystem::GetExecutableFolder() / "logs"));
+  Abrir(rex::path_to_utf8(PastaDados() / "logs"));
 #endif
 }
 
 bool Lanzar(const std::filesystem::path& exe, const std::string& argumentos) {
   if (exe.empty()) return false;
-#if defined(_WIN32)
+#if defined(_WIN32) && defined(NFSMW_UWP)
+  (void)argumentos;
+  REXLOG_WARN("[lanzador] relaunch disabled in UWP; restart from the package shell");
+  return false;
+#elif defined(_WIN32)
   const std::wstring args = DesdeUtf8(argumentos).wstring();
   const auto r = reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, L"open", exe.wstring().c_str(), args.c_str(),
                                                          exe.parent_path().wstring().c_str(), SW_SHOWNORMAL));
@@ -232,7 +250,9 @@ bool Lanzar(const std::filesystem::path& exe, const std::string& argumentos) {
 
 
 Resolucion ResolucionPantalla() {
-#if defined(_WIN32)
+#if defined(_WIN32) && defined(NFSMW_UWP)
+  return {};
+#elif defined(_WIN32)
   // EnumDisplaySettings da el modo real, sin el escalado de DPI que aplica GetSystemMetrics.
   DEVMODEW modo{};
   modo.dmSize = sizeof(modo);

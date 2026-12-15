@@ -175,7 +175,7 @@ class NfsmwApp : public rex::ReXApp {
     if (!rex::cvar::GetFlagByName("content_backup_root").empty()) {
       return;  // given on the command line
     }
-    const auto carpeta = rex::filesystem::GetExecutableFolder();
+    const auto carpeta = nfsmw::sistema::PastaDados();
     if (carpeta.empty()) {
       return;
     }

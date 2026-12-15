@@ -41,4 +41,7 @@ struct Resolucion {
 };
 Resolucion ResolucionPantalla();
 
+// Root gravável. No UWP corresponde a ApplicationData::Current().LocalFolder().
+std::filesystem::path PastaDados();
+
 }  // namespace nfsmw::sistema
