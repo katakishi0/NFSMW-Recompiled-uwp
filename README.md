@@ -1,4 +1,6 @@
-# NFSMW Recompiled
+# NFSMW-Recompiled-uwp
+
+> Esta branch prepara a porta UWP/Xbox Developer Mode. O suporte não está concluído: consulte [UWP_PORTING.md](UWP_PORTING.md) e [XBOX_VALIDATION.md](XBOX_VALIDATION.md) para os blockers e a matriz de testes.
 
 [![Website](https://img.shields.io/badge/Website-NFSMW%20Recompiled-111111?logo=googlechrome&logoColor=white)](https://madelrandel-blip.github.io/NFSMW-Recompiled/)
 [![Discord](https://img.shields.io/badge/Discord-Join%20the%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/THtWjtCtNx)
