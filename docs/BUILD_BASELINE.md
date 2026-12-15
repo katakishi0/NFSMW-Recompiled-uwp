@@ -6,11 +6,11 @@
 
 ## Configuração do SDK
 
-A configuração seguinte foi executada com CMake/Ninja em Linux ARM64. O SDK encontrou GCC 13.3.0 e interrompeu em `CMakeLists.txt:94`, porque o ReXGlue exige Clang. Nenhum target foi compilado.
+A primeira configuração foi executada com CMake/Ninja em Linux ARM64. O SDK encontrou GCC 13.3.0 e interrompeu em `CMakeLists.txt:94`, porque o ReXGlue exige Clang. A repetição com Clang 18.1.3 passou da validação de dependências, mas o host não possui o pacote `x11-xcb` exigido pelo backend Linux em `sdk/src/ui/CMakeLists.txt:172`; portanto nenhum target foi compilado. A validação de terceiros foi ajustada para aceitar a árvore vendorizada sem diretórios `.git` (`b15ff56`).
 
 ## UWP
 
-O ambiente não possui Visual Studio, MSVC, Windows SDK, C++/WinRT, MakeAppx, SignTool ou Xbox. O pacote Appx não foi gerado, assinado, instalado ou iniciado.
+O preset `uwp-x64` está condicionado ao host Windows e retorna corretamente como desabilitado no Linux. O ambiente não possui Visual Studio, MSVC/Clang-cl, Windows SDK, C++/WinRT, MakeAppx, SignTool ou Xbox. O pacote Appx não foi gerado, assinado, instalado ou iniciado.
 
 ## Referência usada
 

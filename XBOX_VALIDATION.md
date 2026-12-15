@@ -2,7 +2,7 @@
 
 | Etapa | Resultado nesta sessão | Evidência exigida |
 |---|---|---|
-| Configuração CMake UWP | Preparada | CMake com `CMAKE_SYSTEM_NAME=WindowsStore` em Windows |
+| Configuração CMake UWP | Preset preparado; desabilitado no host Linux | CMake com `CMAKE_SYSTEM_NAME=WindowsStore` em Windows |
 | Build x64 | Não executada | MSVC/Clang Windows + Windows SDK sem erros |
 | Bootstrap WinRT | Pendente | `NFSMW.App` compilado e ciclo de vida iniciado |
 | Renderer | Pendente | D3D12 ou Vulkan/Dozen validado no alvo |
