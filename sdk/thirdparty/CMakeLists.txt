@@ -28,7 +28,9 @@ else()
 endif()
 
 #=============================================================================
-# Verify git submodules are initialized (only vendored ones)
+# Verify vendored dependencies are available. Release/source packages created
+# by tools/fetch_thirdparty.py intentionally omit nested .git directories, so
+# checking for git metadata would reject an otherwise complete source tree.
 #=============================================================================
 set(REQUIRED_SUBMODULES
     cli11
@@ -68,10 +70,10 @@ if(REXGLUE_BUILD_TESTS)
 endif()
 
 foreach(submodule ${REQUIRED_SUBMODULES})
-    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${submodule}/.git")
+    if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${submodule}")
         message(FATAL_ERROR
-            "Git submodule '${submodule}' is not initialized.\n"
-            "Please run: git submodule update --init --recursive\n"
+            "Vendored dependency '${submodule}' is missing.\n"
+            "Please run: python tools/fetch_thirdparty.py\n"
             "from the repository root directory."
         )
     endif()
