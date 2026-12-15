@@ -46,6 +46,10 @@ def main():
                 if name == '.git':
                     continue
                 src = os.path.join(dirpath, name)
+                # Some upstream submodules carry broken documentation/demo symlinks.
+                # They are not required by ReXGlue and copy2 would fail while following them.
+                if os.path.islink(src) and not os.path.exists(src):
+                    continue
                 dst = os.path.join(target, os.path.relpath(src, source))
                 if os.path.exists(dst):
                     kept += 1
