@@ -5,8 +5,7 @@
         {
             "name": "uwp-x64",
             "displayName": "UWP x64 (Windows/Xbox Developer Mode)",
-            "generator": "Visual Studio 17 2022",
-            "architecture": "x64",
+            "generator": "Ninja",
             "binaryDir": "${sourceDir}/out/build/${presetName}",
             "cacheVariables": {
                 "CMAKE_SYSTEM_NAME": "WindowsStore",
@@ -14,6 +13,8 @@
                 "NFSMW_UWP": "ON",
                 "REXGLUE_USE_VULKAN": "OFF",
                 "REXGLUE_USE_D3D12": "ON",
+                "CMAKE_C_COMPILER": "clang-cl",
+                "CMAKE_CXX_COMPILER": "clang-cl",
                 "CMAKE_CXX_FLAGS": "/EHsc /W4 /DWIN32_LEAN_AND_MEAN /DNOMINMAX"
             },
             "condition": {"type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows"}

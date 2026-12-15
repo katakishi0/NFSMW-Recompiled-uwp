@@ -158,8 +158,13 @@ if(WIN32)
     option(NFSMW_SIMBOLOS_PROPIOS "PC: symbols (PDB) for app/src, for profiling" OFF)
     if(NFSMW_SIMBOLOS_PROPIOS)
         file(GLOB_RECURSE NFSMW_PROPIOS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
-        set_source_files_properties(${NFSMW_PROPIOS} PROPERTIES COMPILE_OPTIONS "-g;-gcodeview")
-        target_link_options(nfsmw PRIVATE "-g" "-Wl,/DEBUG")
+        if(MSVC)
+            set_source_files_properties(${NFSMW_PROPIOS} PROPERTIES COMPILE_OPTIONS "/Zi")
+            target_link_options(nfsmw PRIVATE "/DEBUG")
+        else()
+            set_source_files_properties(${NFSMW_PROPIOS} PROPERTIES COMPILE_OPTIONS "-g;-gcodeview")
+            target_link_options(nfsmw PRIVATE "-g" "-Wl,/DEBUG")
+        endif()
     endif()
     # Desktop dialogs and ShellExecute are unavailable to the UWP target.
     if(NFSMW_UWP)
@@ -171,11 +176,19 @@ if(WIN32)
     # Full symbols (CodeView) of the native renderer in the PDB: without them the profiler only sees the public
     # symbols, and all the code in anonymous namespaces shows up under the name of the preceding public symbol.
     # Debug info only; it does not change the generated code.
-    set_source_files_properties(
-        src/nfsmw_nativo_sistema.cpp
-        src/nfsmw_nativo_shaders.cpp src/nfsmw_nativo_ganchos.cpp src/nfsmw_espera_anillo.cpp
-        src/nfsmw_espera_fotograma.cpp
-        PROPERTIES COMPILE_OPTIONS "-g;-gcodeview")
+    if(MSVC)
+        set_source_files_properties(
+            src/nfsmw_nativo_sistema.cpp
+            src/nfsmw_nativo_shaders.cpp src/nfsmw_nativo_ganchos.cpp src/nfsmw_espera_anillo.cpp
+            src/nfsmw_espera_fotograma.cpp
+            PROPERTIES COMPILE_OPTIONS "/Zi")
+    else()
+        set_source_files_properties(
+            src/nfsmw_nativo_sistema.cpp
+            src/nfsmw_nativo_shaders.cpp src/nfsmw_nativo_ganchos.cpp src/nfsmw_espera_anillo.cpp
+            src/nfsmw_espera_fotograma.cpp
+            PROPERTIES COMPILE_OPTIONS "-g;-gcodeview")
+    endif()
 elseif(ANDROID)
     # SDLActivity (app/android) loads the game as libmain.so and calls its SDL_main.
     add_library(nfsmw SHARED ${NFSMW_SOURCES})

@@ -83,7 +83,7 @@ elseif(APPLE)
     set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON)
 endif()
 
-# Enforce a Clang toolchain (LLVM Clang or Apple's Clang). Nintendo Switch is
+# Enforce a Clang toolchain (LLVM Clang, clang-cl, or Apple's Clang). Nintendo Switch is
 # the exception: devkitA64 only ships GCC, which builds the whole runtime and,
 # with the DEFINE_REX_FUNC fix in pch_h.inja, the generated code.
 if(REXGLUE_PLATFORM_SWITCH)
@@ -138,18 +138,28 @@ if(NOT WIN32)
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 endif()
 
-# Global compile options
-add_compile_options(
-    -fno-strict-aliasing
-    # GCC has no -ffp-model. What matters is no FP contraction: with it, GCC
-    # fuses multiply-add into FMA on aarch64 and results drift from the PPC.
-    $<IF:$<CXX_COMPILER_ID:GNU>,-ffp-contract=off,-ffp-model=strict>
-    $<$<CONFIG:DEBUG>:-g>
-    $<$<CONFIG:DEBUG>:-O0>
-    $<$<CONFIG:RELEASE>:-O3>
-    $<$<CONFIG:RELEASE>:-DNDEBUG>
-    -fno-char8_t
-)
+# Global compile options. Keep GCC/Clang flags out of MSVC/clang-cl command
+# lines; clang-cl is selected by the Windows UWP preset but uses MSVC-style
+# driver options for several settings.
+if(MSVC)
+    add_compile_options(
+        $<$<CONFIG:DEBUG>:/Od>
+        $<$<CONFIG:RELEASE>:/O2>
+        $<$<CONFIG:RELEASE>:/DNDEBUG>
+    )
+else()
+    add_compile_options(
+        -fno-strict-aliasing
+        # GCC has no -ffp-model. What matters is no FP contraction: with it, GCC
+        # fuses multiply-add into FMA on aarch64 and results drift from the PPC.
+        $<IF:$<CXX_COMPILER_ID:GNU>,-ffp-contract=off,-ffp-model=strict>
+        $<$<CONFIG:DEBUG>:-g>
+        $<$<CONFIG:DEBUG>:-O0>
+        $<$<CONFIG:RELEASE>:-O3>
+        $<$<CONFIG:RELEASE>:-DNDEBUG>
+        -fno-char8_t
+    )
+endif()
 if(ANDROID)
     # The NDK's libc++ keeps std::jthread and std::stop_token (timer_queue.cpp) behind this flag.
     add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-fexperimental-library>)
