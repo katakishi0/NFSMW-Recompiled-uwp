@@ -1,0 +1,125 @@
+name: UWP Xbox One build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [NFSMW-Recompiled-uwp]
+    paths:
+      - ".github/workflows/uwp-xbox.yml"
+      - "app/**"
+      - "sdk/**"
+      - "tools/**"
+      - "uwp/**"
+      - "shaders/**"
+      - "CMakeLists.txt"
+
+permissions:
+  contents: read
+
+env:
+  LLVM_VERSION: "20.1.8"
+
+jobs:
+  build-uwp:
+    name: Build and package UWP x64
+    runs-on: windows-2022
+    timeout-minutes: 330
+
+    steps:
+      - name: Enable long paths and symlinks
+        shell: pwsh
+        run: |
+          New-ItemProperty -Path HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem `
+            -Name LongPathsEnabled -Value 1 -PropertyType DWORD -Force | Out-Null
+          git config --system core.longpaths true
+          git config --system core.symlinks true
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install LLVM
+        shell: pwsh
+        run: |
+          choco install llvm --version=$env:LLVM_VERSION -y --no-progress
+          "C:\Program Files\LLVM\bin" | Out-File $env:GITHUB_PATH -Append
+
+      - name: Load MSVC and Windows SDK environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Verify Windows toolchain
+        shell: pwsh
+        run: |
+          cmake --version
+          clang-cl --version
+          where.exe rc.exe
+          where.exe makeappx.exe
+          where.exe signtool.exe
+
+      - name: Fetch ReXGlue third-party sources
+        shell: pwsh
+        run: python tools/fetch_thirdparty.py
+
+      - name: Build and stage AppX
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          .\uwp\pack.ps1 `
+            -BuildDir "$env:GITHUB_WORKSPACE\out\build\uwp-x64" `
+            -Configuration Release `
+            -OutputDir "$env:GITHUB_WORKSPACE\artifacts"
+
+      - name: Sign AppX with an ephemeral development certificate
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $package = Join-Path $env:GITHUB_WORKSPACE "artifacts\NFSMW-Recompiled-uwp.appx"
+          if (-not (Test-Path -LiteralPath $package -PathType Leaf)) {
+            throw "AppX não foi produzido: $package"
+          }
+          $cert = New-SelfSignedCertificate `
+            -Type CodeSigningCert `
+            -Subject "CN=Katakishi" `
+            -FriendlyName "NFSMW Recompiled Xbox One Developer Certificate" `
+            -HashAlgorithm SHA256 `
+            -CertStoreLocation "Cert:\CurrentUser\My"
+          signtool.exe sign /fd SHA256 /sha1 $cert.Thumbprint $package
+          Export-Certificate `
+            -Cert $cert `
+            -FilePath (Join-Path $env:GITHUB_WORKSPACE "artifacts\Katakishi-NFSMW-Dev.cer") | Out-Null
+          Get-FileHash $package -Algorithm SHA256 | Format-List | Out-String | Write-Host
+          Get-Item $package, (Join-Path $env:GITHUB_WORKSPACE "artifacts\Katakishi-NFSMW-Dev.cer") |
+            Select-Object FullName, Length | Format-Table | Out-String | Write-Host
+
+      - name: Collect build diagnostics
+        if: always()
+        shell: pwsh
+        run: |
+          $diagnostics = Join-Path $env:GITHUB_WORKSPACE "artifacts\diagnostics"
+          New-Item -ItemType Directory -Force $diagnostics | Out-Null
+          Get-ChildItem -Path $env:GITHUB_WORKSPACE -Recurse `
+            -Include configure.log,build.log,codegen.log,*.tlog `
+            -File -ErrorAction SilentlyContinue |
+            Copy-Item -Destination $diagnostics -Force -ErrorAction SilentlyContinue
+          Get-ChildItem -Path "$env:GITHUB_WORKSPACE\out" -Recurse -File `
+            -ErrorAction SilentlyContinue |
+            Where-Object { $_.Extension -in ".log", ".txt" } |
+            Select-Object -First 50 |
+            ForEach-Object { Copy-Item $_.FullName $diagnostics -Force -ErrorAction SilentlyContinue }
+
+      - name: Upload Xbox test artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NFSMW-Recompiled-uwp-xbox-one
+          path: artifacts
+          if-no-files-found: warn
+          retention-days: 14
