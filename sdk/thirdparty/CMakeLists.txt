@@ -22,6 +22,11 @@ elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64)$")
 elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|ARM64|arm64)$")
     set(IS_ARM64 TRUE)
     set(IS_X86_64 FALSE)
+elseif(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+    # WindowsStore can leave CMAKE_SYSTEM_PROCESSOR empty even for an x64
+    # clang-cl build. Keep FFmpeg's x86 initialization sources enabled.
+    set(IS_ARM64 FALSE)
+    set(IS_X86_64 TRUE)
 else()
     set(IS_ARM64 FALSE)
     set(IS_X86_64 FALSE)
