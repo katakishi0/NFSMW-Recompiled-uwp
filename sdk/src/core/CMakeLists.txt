@@ -56,6 +56,13 @@ if(WIN32)
     if(CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
         target_compile_definitions(rexcore PUBLIC NFSMW_UWP=1)
     endif()
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+        if(MSVC)
+            target_compile_options(rexcore PRIVATE "/clang:-mssse3")
+        else()
+            target_compile_options(rexcore PRIVATE "-mssse3")
+        endif()
+    endif()
 elseif(REXGLUE_PLATFORM_SWITCH)
     # Nintendo Switch (Horizon, libnx, devkitA64). CMAKE_SYSTEM_NAME is Generic,
     # so neither WIN32 nor UNIX is defined and a branch of its own is needed.
