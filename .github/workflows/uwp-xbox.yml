@@ -18,6 +18,7 @@ permissions:
 
 env:
   LLVM_VERSION: "20.1.8"
+  XEX_REPO: "madelrandel-blip/NFSMW-Recompiled-builds"
 
 jobs:
   build-uwp:
@@ -38,6 +39,25 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+
+      - name: Checkout private ReXGlue template
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.XEX_REPO }}
+          token: ${{ secrets.XEX_TOKEN }}
+          path: private-builds
+          sparse-checkout: |
+            plantillas
+
+      - name: Prepare generated ReXGlue CMake
+        shell: pwsh
+        run: |
+          $template = Join-Path $env:GITHUB_WORKSPACE "private-builds\plantillas\rexglue.cmake"
+          if (-not (Test-Path -LiteralPath $template -PathType Leaf)) {
+            throw "Template privado ausente: $template. Configure o segredo XEX_TOKEN e o repositório $env:XEX_REPO."
+          }
+          New-Item -ItemType Directory -Force (Join-Path $env:GITHUB_WORKSPACE "app\generated") | Out-Null
+          Copy-Item -LiteralPath $template -Destination (Join-Path $env:GITHUB_WORKSPACE "app\generated\rexglue.cmake")
 
       - name: Python
         uses: actions/setup-python@v5
