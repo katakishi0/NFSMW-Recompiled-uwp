@@ -40,6 +40,15 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Verify private build secret
+        shell: pwsh
+        env:
+          XEX_TOKEN: ${{ secrets.XEX_TOKEN }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:XEX_TOKEN)) {
+            throw "Segredo XEX_TOKEN ausente. Crie Settings > Secrets and variables > Actions > New repository secret com um token read-only para $env:XEX_REPO."
+          }
+
       - name: Checkout private ReXGlue template
         uses: actions/checkout@v4
         with:

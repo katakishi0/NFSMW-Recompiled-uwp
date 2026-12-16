@@ -14,6 +14,12 @@ Este guia descreve a execução final em um computador Windows. O repositório a
 - Certificado de desenvolvimento cujo Publisher corresponda a `CN=Katakishi` no manifesto.
 - Cópia legal dos dados de Need for Speed: Most Wanted.
 
+## GitHub Actions
+
+O workflow `.github/workflows/uwp-xbox.yml` executa a build em `windows-2022`. Ele precisa do segredo `XEX_TOKEN` no repositório. O token deve ter acesso somente leitura ao repositório privado `madelrandel-blip/NFSMW-Recompiled-builds`, que fornece `plantillas/rexglue.cmake`.
+
+Crie o segredo em **Settings → Secrets and variables → Actions → New repository secret** com o nome `XEX_TOKEN`. Sem ele, a ação para antes do CMake e não produz artefato.
+
 ## Preparação
 
 Abra um Developer PowerShell para Visual Studio e confirme as ferramentas:
