@@ -2,18 +2,38 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
-#include <string>
 
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int);
 
 namespace {
-HMODULE LoadEdition(const wchar_t* name) {
-  return LoadPackagedLibrary(name, 0);
+constexpr wchar_t kEditionDll[] = L"nfsmw_es.dll";
+constexpr char kEditionExport[] = "NfsmwEjecutar";
+
+void LogFailure(const wchar_t* stage, DWORD error) {
+  wchar_t message[256] = {};
+  swprintf_s(message, _countof(message), L"[NFSMW UWP] %ls failed (Win32 error %lu)\n", stage,
+             static_cast<unsigned long>(error));
+  OutputDebugStringW(message);
+}
+
+HMODULE LoadEdition() {
+  return LoadPackagedLibrary(kEditionDll, 0);
 }
 }
 
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
-  HMODULE module = LoadEdition(L"nfsmw_es.dll");
-  auto run = module ? reinterpret_cast<int (*)()>(GetProcAddress(module, "NfsmwEjecutar")) : nullptr;
-  return run ? run() : 1;
+  HMODULE module = LoadEdition();
+  if (!module) {
+    LogFailure(L"LoadPackagedLibrary(nfsmw_es.dll)", GetLastError());
+    return 2;
+  }
+  auto run = reinterpret_cast<int (*)()>(GetProcAddress(module, kEditionExport));
+  if (!run) {
+    LogFailure(L"GetProcAddress(NfsmwEjecutar)", GetLastError());
+    FreeLibrary(module);
+    return 3;
+  }
+  const int result = run();
+  FreeLibrary(module);
+  return result;
 }

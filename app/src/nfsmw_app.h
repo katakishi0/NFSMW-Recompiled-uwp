@@ -180,6 +180,13 @@ class NfsmwApp : public rex::ReXApp {
       return;
     }
     const auto destino = carpeta / "saves";
+    std::error_code ec;
+    std::filesystem::create_directories(destino, ec);
+    if (ec || !std::filesystem::is_directory(destino, ec)) {
+      REXLOG_WARN("[guardado] carpeta de copias no disponible: {} ({})",
+                  rex::path_to_utf8(destino), ec.message());
+      return;
+    }
     if (!rex::cvar::SetFlagByName("content_backup_root", rex::path_to_utf8(destino))) {
       REXLOG_WARN("[guardado] no se pudo fijar la carpeta de copias en {}",
                   rex::path_to_utf8(destino));
