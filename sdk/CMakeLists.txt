@@ -167,6 +167,16 @@ endif()
 
 # Platform detection (supports AMD64 and ARM64)
 set(REX_TARGET_PROCESSOR "${CMAKE_SYSTEM_PROCESSOR}")
+# CMake's WindowsStore platform can leave CMAKE_SYSTEM_PROCESSOR empty even
+# when the generator is explicitly configured for x64. Pointer size is an
+# unambiguous fallback for the supported 64-bit Windows targets.
+if(NOT REX_TARGET_PROCESSOR AND WIN32)
+    if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+        set(REX_TARGET_PROCESSOR "AMD64")
+    elseif(CMAKE_SIZEOF_VOID_P EQUAL 4)
+        set(REX_TARGET_PROCESSOR "x86")
+    endif()
+endif()
 if(APPLE AND CMAKE_OSX_ARCHITECTURES)
     list(LENGTH CMAKE_OSX_ARCHITECTURES REX_OSX_ARCH_COUNT)
     if(REX_OSX_ARCH_COUNT GREATER 1)
