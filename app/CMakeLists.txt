@@ -266,8 +266,10 @@ target_include_directories(nfsmw PRIVATE "${NFSMW_XXHASH_INCLUDE}")
 
 # The launcher's shader library generator (src/lanzador/shaders.cpp): Xenos microcode straight to SPIR-V with
 # shaders/XenosRecomp/spirv_recompiler.cpp, built on the SDK's glslang SPIR-V builder. Neither HLSL nor DXC is
-# involved, so nothing has to be shipped next to the executable. PC and Android.
-if(WIN32 OR ANDROID)
+# involved, so nothing has to be shipped next to the executable. PC and Android
+# Vulkan builds only; the UWP target uses the D3D12 backend and does not provide
+# the glslang::SPIRV target.
+if((WIN32 OR ANDROID) AND REXGLUE_USE_VULKAN)
     set(NFSMW_SHADERS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../shaders")
     set(NFSMW_GENERADOR_FUENTES src/lanzador/shaders.cpp "${NFSMW_SHADERS_DIR}/XenosRecomp/spirv_recompiler.cpp")
     target_sources(nfsmw PRIVATE ${NFSMW_GENERADOR_FUENTES})
