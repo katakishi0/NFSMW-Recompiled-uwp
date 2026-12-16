@@ -1,6 +1,7 @@
 // UWP package host. It loads the edition module from the package dependency graph.
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
+#include <cwchar>
 #include <windows.h>
 
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int);
@@ -11,9 +12,9 @@ constexpr char kEditionExport[] = "NfsmwEjecutar";
 
 void LogFailure(const wchar_t* stage, DWORD error) {
   wchar_t message[256] = {};
-  swprintf(message, sizeof(message) / sizeof(*message),
-           L"[NFSMW UWP] %ls failed (Win32 error %lu)\n", stage,
-           static_cast<unsigned long>(error));
+  std::swprintf(message, sizeof(message) / sizeof(*message),
+                L"[NFSMW UWP] %ls failed (Win32 error %lu)\n", stage,
+                static_cast<unsigned long>(error));
   OutputDebugStringW(message);
 }
 
