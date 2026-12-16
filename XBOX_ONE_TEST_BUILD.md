@@ -16,9 +16,9 @@ Este guia descreve a execução final em um computador Windows. O repositório a
 
 ## GitHub Actions
 
-O workflow `.github/workflows/uwp-xbox.yml` executa a build em `windows-2022`. Ele precisa do segredo `XEX_TOKEN` no repositório. O token deve ter acesso somente leitura ao repositório privado `madelrandel-blip/NFSMW-Recompiled-builds`, que fornece `plantillas/rexglue.cmake`.
+O workflow `.github/workflows/uwp-xbox.yml` executa a build em `windows-2022`. O SDK público gera `app/generated/rexglue.cmake` e os fontes de recompilação durante o codegen. O workflow precisa de um repositório privado de build controlado por você para fornecer uma cópia legal de `xex/default.xex`.
 
-Crie o segredo em **Settings → Secrets and variables → Actions → New repository secret** com o nome `XEX_TOKEN`. Sem ele, a ação para antes do CMake e não produz artefato.
+Crie a variável `NFSMW_BUILD_REPO` em **Settings → Secrets and variables → Actions → Variables** com o valor `seu-usuario/seu-repositorio-privado`. Esse repositório privado deve conter `xex/default.xex`. Crie também o segredo `XEX_TOKEN` em **Settings → Secrets and variables → Actions → Secrets**. O token deve ter permissão somente leitura nesse repositório. Sem esses dois valores, a ação para antes do CMake e não produz artefato.
 
 ## Preparação
 

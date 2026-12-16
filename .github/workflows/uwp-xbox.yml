@@ -18,7 +18,7 @@ permissions:
 
 env:
   LLVM_VERSION: "20.1.8"
-  XEX_REPO: "madelrandel-blip/NFSMW-Recompiled-builds"
+  BUILD_REPO: ${{ vars.NFSMW_BUILD_REPO }}
 
 jobs:
   build-uwp:
@@ -45,28 +45,32 @@ jobs:
         env:
           XEX_TOKEN: ${{ secrets.XEX_TOKEN }}
         run: |
+          if ([string]::IsNullOrWhiteSpace($env:BUILD_REPO)) {
+            throw "Variável de repositório ausente. Crie Settings > Secrets and variables > Actions > Variables > New repository variable com o nome NFSMW_BUILD_REPO e valor owner/repository do seu repositório privado de build."
+          }
           if ([string]::IsNullOrWhiteSpace($env:XEX_TOKEN)) {
-            throw "Segredo XEX_TOKEN ausente. Crie Settings > Secrets and variables > Actions > New repository secret com um token read-only para $env:XEX_REPO."
+            throw "Segredo XEX_TOKEN ausente. Crie Settings > Secrets and variables > Actions > New repository secret com um token read-only para $env:BUILD_REPO."
           }
 
-      - name: Checkout private ReXGlue template
+      - name: Checkout private game input
         uses: actions/checkout@v4
         with:
-          repository: ${{ env.XEX_REPO }}
+          repository: ${{ env.BUILD_REPO }}
           token: ${{ secrets.XEX_TOKEN }}
           path: private-builds
           sparse-checkout: |
-            plantillas
+            xex
 
-      - name: Prepare generated ReXGlue CMake
+      - name: Prepare legal game input
         shell: pwsh
         run: |
-          $template = Join-Path $env:GITHUB_WORKSPACE "private-builds\plantillas\rexglue.cmake"
-          if (-not (Test-Path -LiteralPath $template -PathType Leaf)) {
-            throw "Template privado ausente: $template. Configure o segredo XEX_TOKEN e o repositório $env:XEX_REPO."
+          $xex = Join-Path $env:GITHUB_WORKSPACE "private-builds\xex\default.xex"
+          if (-not (Test-Path -LiteralPath $xex -PathType Leaf)) {
+            throw "default.xex ausente: $xex. O repositório $env:BUILD_REPO precisa conter uma cópia legal em xex/default.xex."
           }
-          New-Item -ItemType Directory -Force (Join-Path $env:GITHUB_WORKSPACE "app\generated") | Out-Null
-          Copy-Item -LiteralPath $template -Destination (Join-Path $env:GITHUB_WORKSPACE "app\generated\rexglue.cmake")
+          $gameRoot = Join-Path $env:GITHUB_WORKSPACE "assets\game_root"
+          New-Item -ItemType Directory -Force $gameRoot | Out-Null
+          Copy-Item -LiteralPath $xex -Destination (Join-Path $gameRoot "default.xex")
 
       - name: Python
         uses: actions/setup-python@v5
@@ -96,6 +100,24 @@ jobs:
       - name: Fetch ReXGlue third-party sources
         shell: pwsh
         run: python tools/fetch_thirdparty.py
+
+      - name: Build host ReXGlue and generate sources
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          cmake -S sdk -B out\host -G Ninja `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_C_COMPILER=clang `
+            -DCMAKE_CXX_COMPILER=clang++
+          cmake --build out\host --target rexglue --parallel 2
+          $rexglue = Get-ChildItem "$env:GITHUB_WORKSPACE\sdk\out" -Recurse -Filter rexglue.exe -File |
+            Select-Object -First 1
+          if (-not $rexglue) { throw "rexglue.exe não foi produzido pelo SDK." }
+          & $rexglue.FullName codegen "$env:GITHUB_WORKSPACE\app\nfsmw_manifest.toml"
+          if ($LASTEXITCODE -ne 0) { throw "Codegen ReXGlue falhou com código $LASTEXITCODE." }
+          if (-not (Test-Path -LiteralPath "$env:GITHUB_WORKSPACE\app\generated\rexglue.cmake" -PathType Leaf)) {
+            throw "Codegen não produziu app/generated/rexglue.cmake."
+          }
 
       - name: Build and stage AppX
         shell: pwsh

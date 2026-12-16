@@ -13,6 +13,7 @@ function Resolve-RepoPath([string]$Path) {
 }
 
 $AppDir = Join-Path $RepoRoot "app"
+$SdkDir = Join-Path $RepoRoot "sdk"
 $Manifest = Join-Path $RepoRoot "uwp/Package.appxmanifest"
 $Assets = Join-Path $RepoRoot "uwp/assets"
 $BuildDir = Resolve-RepoPath $BuildDir
@@ -21,7 +22,7 @@ $ConfigurationDir = Join-Path $BuildDir $Configuration
 $stage = Join-Path $OutputDir "stage"
 $package = Join-Path $OutputDir "NFSMW-Recompiled-uwp.appx"
 
-cmake --preset uwp-x64 -S $AppDir -B $BuildDir
+cmake --preset uwp-x64 -S $AppDir -B $BuildDir "-DREXSDK_DIR=$SdkDir"
 cmake --build $BuildDir --config $Configuration
 
 if (-not (Test-Path -LiteralPath (Join-Path $ConfigurationDir "nfsmw.exe") -PathType Leaf)) {
