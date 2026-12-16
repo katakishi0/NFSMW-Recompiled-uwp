@@ -11,7 +11,8 @@ constexpr char kEditionExport[] = "NfsmwEjecutar";
 
 void LogFailure(const wchar_t* stage, DWORD error) {
   wchar_t message[256] = {};
-  swprintf_s(message, _countof(message), L"[NFSMW UWP] %ls failed (Win32 error %lu)\n", stage,
+  swprintf_s(message, sizeof(message) / sizeof(*message),
+             L"[NFSMW UWP] %ls failed (Win32 error %lu)\n", stage,
              static_cast<unsigned long>(error));
   OutputDebugStringW(message);
 }
