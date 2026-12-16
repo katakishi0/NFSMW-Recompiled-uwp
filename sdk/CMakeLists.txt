@@ -160,6 +160,18 @@ else()
         -fno-char8_t
     )
 endif()
+
+# The Windows x64 runtime uses SSSE3 byte-shuffle intrinsics in both the core
+# memory helpers and the XMA audio converter. Apply the feature to every Clang
+# target, including clang-cl UWP builds, rather than only one SDK subtarget.
+if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    if(MSVC)
+        add_compile_options("/clang:-mssse3")
+    else()
+        add_compile_options("-mssse3")
+    endif()
+endif()
+
 if(ANDROID)
     # The NDK's libc++ keeps std::jthread and std::stop_token (timer_queue.cpp) behind this flag.
     add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-fexperimental-library>)
