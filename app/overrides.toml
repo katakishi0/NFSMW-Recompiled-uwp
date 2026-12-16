@@ -109,6 +109,13 @@ ctr_as_local = true
 # Declaring it as an entry point is enough; Discover works out the bounds.
 "0x8285CE80" = { }
 
+# Targets discovered by the public UWP workflow's validation pass for the
+# private default.xex. They are reached by direct branches but were not
+# discovered as function entry points automatically.
+"0x825C8914" = { }
+"0x825C8080" = { }
+"0x8285CC90" = { }
+
 # 104-byte gap after the end of sub_824EDE88 (which ends at 0x824EDEA8)
 # and before the next function at 0x824EDF10. There is real code in there:
 # the Write phase warned about two unresolved conditional branches,
