@@ -348,4 +348,14 @@ if(WIN32)
     set_target_properties(nfsmw_anfitrion PROPERTIES OUTPUT_NAME nfsmw)
     add_executable(nfsmw_inicio WIN32 stub/main.cpp ${NFSMW_RC})
     set_target_properties(nfsmw_inicio PROPERTIES OUTPUT_NAME "NFSMW Recomp")
+    if(NFSMW_UWP)
+        # The SDK's default runtime directory is platform-oriented and does not
+        # match the per-configuration staging layout used by uwp/pack.ps1.
+        foreach(nfsmw_uwp_target nfsmw nfsmw_anfitrion nfsmw_inicio)
+            if(TARGET ${nfsmw_uwp_target})
+                set_target_properties(${nfsmw_uwp_target} PROPERTIES
+                    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/$<CONFIG>")
+            endif()
+        endforeach()
+    endif()
 endif()

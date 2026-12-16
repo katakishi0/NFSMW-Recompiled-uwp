@@ -106,10 +106,23 @@ std::filesystem::path Dialogo(const std::filesystem::path&, bool carpeta) {
 #elif defined(__linux__)
 // zenity viene con casi todos los escritorios GTK. Sin el, no hay dialogo y
 // el lanzador pide escribir la ruta.
+std::string CitarShell(const std::string& valor) {
+  std::string citado = "'";
+  for (const char caracter : valor) {
+    if (caracter == '\'') {
+      citado += "'\\''";
+    } else {
+      citado += caracter;
+    }
+  }
+  citado += "'";
+  return citado;
+}
+
 std::filesystem::path Dialogo(const std::filesystem::path& inicial, bool carpeta) {
   std::string orden = "zenity --file-selection";
   orden += carpeta ? " --directory" : " --file-filter='Xbox 360 ISO | *.iso *.ISO'";
-  if (!inicial.empty()) orden += " --filename='" + inicial.string() + "/'";
+  if (!inicial.empty()) orden += " --filename=" + CitarShell((inicial / "").string());
   orden += " 2>/dev/null";
   FILE* p = popen(orden.c_str(), "r");
   if (!p) return {};
@@ -118,6 +131,12 @@ std::filesystem::path Dialogo(const std::filesystem::path& inicial, bool carpeta
   while (fgets(buf, sizeof(buf), p)) salida += buf;
   pclose(p);
   while (!salida.empty() && (salida.back() == '\n' || salida.back() == '\r')) salida.pop_back();
+  if (salida.empty()) return {};
+  std::error_code ec;
+  if (carpeta ? !std::filesystem::is_directory(salida, ec)
+              : !std::filesystem::is_regular_file(salida, ec)) {
+    return {};
+  }
   return salida;
 }
 #else
