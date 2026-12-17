@@ -348,8 +348,13 @@ if(WIN32)
         target_link_libraries(nfsmw_anfitrion PRIVATE shell32)
     endif()
     set_target_properties(nfsmw_anfitrion PROPERTIES OUTPUT_NAME nfsmw)
-    add_executable(nfsmw_inicio WIN32 stub/main.cpp ${NFSMW_RC})
-    set_target_properties(nfsmw_inicio PROPERTIES OUTPUT_NAME "NFSMW Recomp")
+    # The desktop convenience launcher uses MessageBoxW and ShellExecute-style
+    # behavior; it is not part of the packaged UWP app and cannot link against
+    # the WindowsStore API surface.
+    if(NOT NFSMW_UWP)
+        add_executable(nfsmw_inicio WIN32 stub/main.cpp ${NFSMW_RC})
+        set_target_properties(nfsmw_inicio PROPERTIES OUTPUT_NAME "NFSMW Recomp")
+    endif()
     if(NFSMW_UWP)
         # The SDK's default runtime directory is platform-oriented and does not
         # match the per-configuration staging layout used by uwp/pack.ps1.
