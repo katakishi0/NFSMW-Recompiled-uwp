@@ -22,6 +22,14 @@ endif()
 include(generated/rexglue.cmake)
 
 # Sources
+if(NFSMW_UWP)
+    # Xbox Developer Mode uses the ReXGlue Xenos D3D12 plugin. The native
+    # NFSMW renderer is Vulkan-only and must not be compiled into this target.
+    set(NFSMW_NATIVE_GRAPHICS_SOURCE src/nfsmw_nativo_sistema_uwp.cpp)
+else()
+    set(NFSMW_NATIVE_GRAPHICS_SOURCE src/nfsmw_nativo_sistema.cpp)
+endif()
+
 set(NFSMW_SOURCES
     src/main.cpp
     # Phase A of the native renderer: wraps the game's Direct3D to confirm that each
@@ -81,7 +89,7 @@ set(NFSMW_SOURCES
     src/nfsmw_sombras_lod.cpp
     # The native graphics system: runs the game's PM4 ring and hands draws, copies and swaps to the
     # renderer (src/renderer).
-    src/nfsmw_nativo_sistema.cpp
+    ${NFSMW_NATIVE_GRAPHICS_SOURCE}
     # The game's D3D waits without spinning: sleeps until the PM4 ring thread advances
     # (cvar nfsmw_espera_anillo_bloqueante).
     src/nfsmw_espera_anillo.cpp
