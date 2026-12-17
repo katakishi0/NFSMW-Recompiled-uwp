@@ -11,7 +11,7 @@
                 "CMAKE_SYSTEM_NAME": "WindowsStore",
                 "CMAKE_SYSTEM_VERSION": "10.0.17763.0",
                 "NFSMW_UWP": "ON",
-                "REXGLUE_USE_VULKAN": "OFF",
+                "REXGLUE_USE_VULKAN": "ON",
                 "REXGLUE_USE_D3D12": "ON",
                 "CMAKE_C_COMPILER": "clang-cl",
                 "CMAKE_CXX_COMPILER": "clang-cl",
