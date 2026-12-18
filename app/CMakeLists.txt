@@ -148,22 +148,16 @@ set(NFSMW_SOURCES
 # its translated edition tree is generated, leave these optional replacements out rather
 # than inventing literal copies or compiling hooks against the wrong addresses.
 if(NFSMW_UWP)
-    list(REMOVE_ITEM NFSMW_SOURCES
-        src/nfsmw_d3d_trace.cpp
-        src/nfsmw_render_targets.cpp
-        src/nfsmw_recortes_carrera.cpp
-        src/nfsmw_sombras_lod.cpp
-        src/nfsmw_d3d_registros_nativo.cpp
-        src/nfsmw_material_nativo.cpp
-        src/nfsmw_eview_nativo.cpp
-        src/nfsmw_matrices_nativo.cpp
-        src/nfsmw_escenario_nativo.cpp
-        src/nfsmw_efecto_pasada_nativo.cpp
-        src/nfsmw_pegamento_nativo.cpp
-        src/nfsmw_nativo_shaders.cpp
-        src/nfsmw_nativo_ganchos.cpp
-        src/nfsmw_escenario_lod.cpp
-    )
+    # The checked-in native optimizations are written for the PAL address map.
+    # The private Xbox input is the USA XEX and has no translated edition tree
+    # in this repository. Keep the UWP executable to the generated game module
+    # plus host/launcher code until that map is generated; do not link hooks
+    # against guessed PAL symbols.
+    foreach(_nfsmw_source IN LISTS NFSMW_SOURCES)
+        if(_nfsmw_source MATCHES "^src/nfsmw_.*\\.cpp$")
+            list(REMOVE_ITEM NFSMW_SOURCES "${_nfsmw_source}")
+        endif()
+    endforeach()
 endif()
 
 if(WIN32)
