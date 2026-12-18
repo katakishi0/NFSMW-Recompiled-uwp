@@ -3,10 +3,16 @@
 #include <cmath>
 #include <cstdint>
 
+#include <rex/runtime.h>
+
 std::atomic<uint64_t> g_nfsmw_fotogramas_juego{0};
 
 namespace nfsmw::video_nativo {
 uint64_t FotogramasNativos() { return 0; }
+}
+
+namespace nfsmw::prueba {
+void EnvolverEntrada(rex::RuntimeConfig&) {}
 }
 
 extern "C" float roundevenf(float value) {
