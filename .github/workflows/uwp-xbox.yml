@@ -120,6 +120,13 @@ jobs:
           if (-not (Test-Path -LiteralPath "$env:GITHUB_WORKSPACE\app\generated\rexglue.cmake" -PathType Leaf)) {
             throw "Codegen não produziu app/generated/rexglue.cmake."
           }
+          python tools/copia_literal.py `
+            "$env:GITHUB_WORKSPACE\app\generated\default" `
+            "$env:GITHUB_WORKSPACE\app\src\copias_literales"
+          if ($LASTEXITCODE -ne 0) { throw "Geração das cópias literais falhou com código $LASTEXITCODE." }
+          if (-not (Test-Path -LiteralPath "$env:GITHUB_WORKSPACE\app\src\copias_literales\CopiaOriginal.inc" -PathType Leaf)) {
+            throw "CopiaOriginal.inc não foi gerado."
+          }
 
       - name: Build and stage AppX
         shell: pwsh
