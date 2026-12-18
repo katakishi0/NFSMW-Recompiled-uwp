@@ -158,6 +158,16 @@ if(NFSMW_UWP)
             list(REMOVE_ITEM NFSMW_SOURCES "${_nfsmw_source}")
         endif()
     endforeach()
+    list(APPEND NFSMW_SOURCES
+        src/nfsmw_nativo_sistema_uwp.cpp
+        src/nfsmw_prueba_entrada.cpp
+        src/nfsmw_tactil.cpp
+        src/nfsmw_monitor_sistema.cpp
+        src/nfsmw_entorno_mesa.cpp
+        src/nfsmw_ajustes_graficos.cpp
+        src/nfsmw_shader_library.cpp
+        src/nfsmw_uwp_compat.cpp
+    )
 endif()
 
 if(WIN32)
