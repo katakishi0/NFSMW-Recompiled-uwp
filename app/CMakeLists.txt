@@ -113,14 +113,6 @@ set(NFSMW_SOURCES
     # each scenery object) in native code, bit-identical and checked at run time against the original
     # (cvar nfsmw_escenario_nativo).
     src/nfsmw_escenario_nativo.cpp
-    # Start of an effect pass (sub_82448E80: dirty masks, shaders, render states and sampler states) in
-    # native code, identical and checked at run time against a literal copy of the original
-    # (cvar nfsmw_efecto_pasada_nativo).
-    src/nfsmw_efecto_pasada_nativo.cpp
-    # The draw glue (sub_82452730 with the streams, the indices and the draw of each object) and the loop
-    # over the list that calls it (sub_82454B50) in native code, identical, keeping the game's cache hints
-    # (dcbt), and checked at run time against a literal copy of the original (cvar nfsmw_pegamento_nativo).
-    src/nfsmw_pegamento_nativo.cpp
     # Identifies the shaders that reach the PM4 ring
     # in the NFSSPV library (nfsmw_shaders.nfsp next to the executable).
     src/nfsmw_nativo_shaders.cpp
@@ -150,6 +142,17 @@ set(NFSMW_SOURCES
     src/lanzador/sistema.cpp
     src/lanzador/trucos.cpp
 )
+
+# These two optimized native replacements and their literal-copy guards are tied to the
+# PAL Spanish address map. The Xbox input used by the UWP workflow is the USA XEX; until
+# its translated edition tree is generated, leave these optional replacements out rather
+# than inventing literal copies or compiling hooks against the wrong addresses.
+if(NFSMW_UWP)
+    list(REMOVE_ITEM NFSMW_SOURCES
+        src/nfsmw_efecto_pasada_nativo.cpp
+        src/nfsmw_pegamento_nativo.cpp
+    )
+endif()
 
 if(WIN32)
     # The game is a module per edition, nfsmw_<edition>.dll, that the one nfsmw.exe loads (nfsmw_anfitrion below;
