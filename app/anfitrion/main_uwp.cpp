@@ -7,7 +7,8 @@
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int);
 
 namespace {
-constexpr wchar_t kEditionDll[] = L"nfsmw_es.dll";
+// The UWP workflow packages the USA XEX and builds nfsmw_usa.dll.
+constexpr wchar_t kEditionDll[] = L"nfsmw_usa.dll";
 constexpr char kEditionExport[] = "NfsmwEjecutar";
 
 void LogFailure(const wchar_t* stage, DWORD error) {
@@ -26,7 +27,7 @@ HMODULE LoadEdition() {
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
   HMODULE module = LoadEdition();
   if (!module) {
-    LogFailure(L"LoadPackagedLibrary(nfsmw_es.dll)", GetLastError());
+    LogFailure(L"LoadPackagedLibrary(nfsmw_usa.dll)", GetLastError());
     return 2;
   }
   auto run = reinterpret_cast<int (*)()>(GetProcAddress(module, kEditionExport));
