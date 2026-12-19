@@ -18,9 +18,7 @@ $Manifest = Join-Path $RepoRoot "uwp/Package.appxmanifest"
 $Assets = Join-Path $RepoRoot "uwp/assets"
 $BuildDir = Resolve-RepoPath $BuildDir
 $OutputDir = Resolve-RepoPath $OutputDir
-# The UWP preset uses Ninja, which is single-config. Keep Configuration for the
-# command-line contract, but do not append Release/Debug to the artifact path.
-$ConfigurationDir = $BuildDir
+$ConfigurationDir = Join-Path $BuildDir $Configuration
 $stage = Join-Path $OutputDir "stage"
 $package = Join-Path $OutputDir "NFSMW-Recompiled-uwp.appx"
 
