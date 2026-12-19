@@ -52,7 +52,7 @@ foreach ($plugin in @(Get-ChildItem -LiteralPath $ConfigurationDir -File -ErrorA
     Where-Object { $_.Name -like "rexgpu-xenos*.dll" -or $_.Name -like "rexgpu-xenosd*.dll" })) {
   Copy-Item -LiteralPath $plugin.FullName -Destination $stage
 }
-Copy-Item -LiteralPath $Manifest -Destination $stage
+Copy-Item -LiteralPath $Manifest -Destination (Join-Path $stage "AppxManifest.xml")
 Copy-Item -LiteralPath $Assets -Destination $stage -Recurse
 
 $makeappx = Get-Command makeappx -ErrorAction SilentlyContinue
