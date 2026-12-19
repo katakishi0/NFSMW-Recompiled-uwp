@@ -166,7 +166,7 @@ if(NFSMW_UWP)
         src/nfsmw_ajustes_graficos.cpp
         src/nfsmw_shader_library.cpp
         src/nfsmw_uwp_compat.cpp
-        src/lanzador/shaders.cpp
+        src/nfsmw_uwp_shaders.cpp
     )
 endif()
 
