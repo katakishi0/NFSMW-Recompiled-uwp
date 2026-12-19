@@ -14,7 +14,7 @@ on:
       - "CMakeLists.txt"
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   LLVM_VERSION: "20.1.8"
@@ -192,3 +192,33 @@ jobs:
           path: artifacts
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Publish GitHub Release
+        if: success()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "xbox-uwp-${{ github.run_number }}"
+          $title = "NFSMW Recompiled UWP Xbox build ${{ github.run_number }}"
+          $notes = @"
+          Build UWP/Xbox x64 gerada pelo GitHub Actions.
+
+          Arquivos principais:
+          - NFSMW-Recompiled-uwp.msix
+          - Microsoft.VCLibs.x64.14.00.Desktop.appx
+          - Microsoft.VCLibs.x64.14.00.Desktop.msix
+          - Katakishi-NFSMW-Dev.cer
+
+          Esta versão requer uma cópia legal dos dados do jogo e ainda depende de teste real no Xbox One Developer Mode.
+          "@
+          $notesPath = Join-Path $env:RUNNER_TEMP "release-notes.md"
+          $notes | Out-File -FilePath $notesPath -Encoding utf8
+          gh release create $tag `
+            "$env:GITHUB_WORKSPACE\artifacts\NFSMW-Recompiled-uwp.msix" `
+            "$env:GITHUB_WORKSPACE\artifacts\Microsoft.VCLibs.x64.14.00.Desktop.appx" `
+            "$env:GITHUB_WORKSPACE\artifacts\Microsoft.VCLibs.x64.14.00.Desktop.msix" `
+            "$env:GITHUB_WORKSPACE\artifacts\Katakishi-NFSMW-Dev.cer" `
+            --repo $env:GITHUB_REPOSITORY `
+            --title $title `
+            --notes-file $notesPath
