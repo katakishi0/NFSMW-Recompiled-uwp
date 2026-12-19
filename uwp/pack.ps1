@@ -25,7 +25,8 @@ $stage = Join-Path $OutputDir "stage"
 $package = Join-Path $OutputDir "NFSMW-Recompiled-uwp.appx"
 
 cmake --preset uwp-x64 -S $AppDir -B $BuildDir "-DREXSDK_DIR=$SdkDir" "-DCMAKE_BUILD_TYPE=$Configuration" "-DNFSMW_EDICION=usa"
-cmake --build $BuildDir --config $Configuration --target nfsmw_anfitrion nfsmw
+cmake --build $BuildDir --config $Configuration --target nfsmw_anfitrion
+cmake --build $BuildDir --config $Configuration --target nfsmw
 
 if (-not (Test-Path -LiteralPath (Join-Path $ConfigurationDir "nfsmw.exe") -PathType Leaf)) {
   throw "Executável UWP ausente no staging esperado: $ConfigurationDir/nfsmw.exe"
