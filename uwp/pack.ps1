@@ -22,7 +22,7 @@ $ConfigurationDir = Join-Path $BuildDir $Configuration
 $stage = Join-Path $OutputDir "stage"
 $package = Join-Path $OutputDir "NFSMW-Recompiled-uwp.appx"
 
-cmake --preset uwp-x64 -S $AppDir -B $BuildDir "-DREXSDK_DIR=$SdkDir" "-DCMAKE_BUILD_TYPE=$Configuration" "-DNFSMW_EDICION=usa"
+cmake --preset uwp-x64 -S $AppDir -B $BuildDir "-DREXSDK_DIR=$SdkDir" "-DCMAKE_BUILD_TYPE=$Configuration" "-DNFSMW_EDICION=usa" "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded"
 cmake --build $BuildDir --config $Configuration --target nfsmw_anfitrion
 cmake --build $BuildDir --config $Configuration --target nfsmw
 
@@ -42,12 +42,17 @@ $runtimeDlls = @(Get-ChildItem -LiteralPath $ConfigurationDir -Filter "nfsmw_*.d
 if ($runtimeDlls.Count -eq 0) {
   throw "Nenhuma DLL nfsmw_*.dll foi produzida em $ConfigurationDir"
 }
+$rexruntime = Join-Path $ConfigurationDir "rexruntime.dll"
+if (-not (Test-Path -LiteralPath $rexruntime -PathType Leaf)) {
+  throw "rexruntime.dll ausente em $ConfigurationDir"
+}
 
 New-Item -ItemType Directory -Force $OutputDir | Out-Null
 Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $stage | Out-Null
 Copy-Item -LiteralPath (Join-Path $ConfigurationDir "nfsmw.exe") -Destination $stage
 foreach ($dll in $runtimeDlls) { Copy-Item -LiteralPath $dll.FullName -Destination $stage }
+Copy-Item -LiteralPath $rexruntime -Destination $stage
 foreach ($plugin in @(Get-ChildItem -LiteralPath $ConfigurationDir -File -ErrorAction SilentlyContinue |
     Where-Object { $_.Name -like "rexgpu-xenos*.dll" -or $_.Name -like "rexgpu-xenosd*.dll" })) {
   Copy-Item -LiteralPath $plugin.FullName -Destination $stage
