@@ -48,6 +48,16 @@ $rexruntime = Join-Path $ConfigurationDir "rexruntime.dll"
 if (-not (Test-Path -LiteralPath $rexruntime -PathType Leaf)) {
   throw "rexruntime.dll ausente em $ConfigurationDir"
 }
+$crtNames = @("VCRUNTIME140.dll", "VCRUNTIME140_1.dll", "MSVCP140.dll", "MSVCP140_ATOMIC_WAIT.dll")
+$crtRoots = @(Get-ChildItem -Path "${env:ProgramFiles}\Microsoft Visual Studio\2022" -Directory -Recurse -ErrorAction SilentlyContinue |
+  Where-Object { $_.FullName -match "\\VC\\Redist\\MSVC\\[^\\]+\\x64\\Microsoft\.VC\d+\.CRT$" })
+$crtRoot = $crtRoots | Where-Object {
+  $root = $_.FullName
+  ($crtNames | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_) -PathType Leaf) }).Count -eq 0
+} | Select-Object -First 1
+if (-not $crtRoot) {
+  throw "Runtime CRT x64 não encontrado no runner; esperados: $($crtNames -join ', ')"
+}
 
 New-Item -ItemType Directory -Force $OutputDir | Out-Null
 Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue
@@ -55,6 +65,9 @@ New-Item -ItemType Directory -Force $stage | Out-Null
 Copy-Item -LiteralPath (Join-Path $ConfigurationDir "nfsmw.exe") -Destination $stage
 foreach ($dll in $runtimeDlls) { Copy-Item -LiteralPath $dll.FullName -Destination $stage }
 Copy-Item -LiteralPath $rexruntime -Destination $stage
+foreach ($crtName in $crtNames) {
+  Copy-Item -LiteralPath (Join-Path $crtRoot.FullName $crtName) -Destination $stage
+}
 foreach ($plugin in @(Get-ChildItem -LiteralPath $ConfigurationDir -File -ErrorAction SilentlyContinue |
     Where-Object { $_.Name -like "rexgpu-xenos*.dll" -or $_.Name -like "rexgpu-xenosd*.dll" })) {
   Copy-Item -LiteralPath $plugin.FullName -Destination $stage
