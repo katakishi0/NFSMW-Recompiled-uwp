@@ -134,6 +134,18 @@ jobs:
             Tee-Object -FilePath "$env:GITHUB_WORKSPACE\artifacts\build.log"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Collect x64 Visual C++ framework dependency
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $sdkRoot = Join-Path ${env:ProgramFiles(x86)} "Microsoft SDKs\Windows Kits\10\ExtensionSDKs\Microsoft.VCLibs.Desktop\14.0\Appx\Retail\x64"
+          $vclibs = Join-Path $sdkRoot "Microsoft.VCLibs.x64.14.00.Desktop.appx"
+          if (-not (Test-Path -LiteralPath $vclibs -PathType Leaf)) {
+            throw "Dependência VCLibs x64 não encontrada: $vclibs"
+          }
+          Copy-Item -LiteralPath $vclibs -Destination "$env:GITHUB_WORKSPACE\artifacts\Microsoft.VCLibs.x64.14.00.Desktop.appx"
+          Copy-Item -LiteralPath $vclibs -Destination "$env:GITHUB_WORKSPACE\artifacts\Microsoft.VCLibs.x64.14.00.Desktop.msix"
+
       - name: Sign AppX with an ephemeral development certificate
         shell: pwsh
         run: |
