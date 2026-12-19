@@ -15,7 +15,13 @@
                 "REXGLUE_USE_D3D12": "ON",
                 "CMAKE_C_COMPILER": "clang-cl",
                 "CMAKE_CXX_COMPILER": "clang-cl",
-                "CMAKE_CXX_FLAGS": "/EHsc /W4 /DWIN32_LEAN_AND_MEAN /DNOMINMAX"
+                "CMAKE_C_FLAGS": "/clang:-msse4.2 /clang:-mno-avx /clang:-mno-avx2 /clang:-mno-avx512f /DWIN32_LEAN_AND_MEAN /DNOMINMAX",
+                "CMAKE_CXX_FLAGS": "/clang:-msse4.2 /clang:-mno-avx /clang:-mno-avx2 /clang:-mno-avx512f /EHsc /W4 /DWIN32_LEAN_AND_MEAN /DNOMINMAX",
+                "SDL_AVX": "OFF",
+                "SDL_AVX2": "OFF",
+                "SDL_AVX512F": "OFF",
+                "SDL_SSE4_1": "ON",
+                "SDL_SSE4_2": "ON"
             },
             "condition": {"type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows"}
         },
