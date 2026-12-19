@@ -22,7 +22,9 @@ $ConfigurationDir = Join-Path $BuildDir $Configuration
 $stage = Join-Path $OutputDir "stage"
 $package = Join-Path $OutputDir "NFSMW-Recompiled-uwp.appx"
 
-cmake --preset uwp-x64 -S $AppDir -B $BuildDir "-DREXSDK_DIR=$SdkDir" "-DCMAKE_BUILD_TYPE=$Configuration" "-DNFSMW_EDICION=usa" "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded"
+# Keep the CRT mode that already produced a complete UWP module. Forcing /MT
+# made the generated nfsmw target abort with 0xc0000409 before packaging.
+cmake --preset uwp-x64 -S $AppDir -B $BuildDir "-DREXSDK_DIR=$SdkDir" "-DCMAKE_BUILD_TYPE=$Configuration" "-DNFSMW_EDICION=usa"
 cmake --build $BuildDir --config $Configuration --target nfsmw_anfitrion
 cmake --build $BuildDir --config $Configuration --target nfsmw
 
