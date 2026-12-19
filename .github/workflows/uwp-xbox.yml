@@ -138,9 +138,9 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          $package = Join-Path $env:GITHUB_WORKSPACE "artifacts\NFSMW-Recompiled-uwp.appx"
+          $package = Join-Path $env:GITHUB_WORKSPACE "artifacts\NFSMW-Recompiled-uwp.msix"
           if (-not (Test-Path -LiteralPath $package -PathType Leaf)) {
-            throw "AppX não foi produzido: $package"
+            throw "MSIX não foi produzido: $package"
           }
           $cert = New-SelfSignedCertificate `
             -Type CodeSigningCert `

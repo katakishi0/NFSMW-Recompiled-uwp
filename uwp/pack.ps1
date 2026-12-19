@@ -20,7 +20,7 @@ $BuildDir = Resolve-RepoPath $BuildDir
 $OutputDir = Resolve-RepoPath $OutputDir
 $ConfigurationDir = Join-Path $BuildDir $Configuration
 $stage = Join-Path $OutputDir "stage"
-$package = Join-Path $OutputDir "NFSMW-Recompiled-uwp.appx"
+$package = Join-Path $OutputDir "NFSMW-Recompiled-uwp.msix"
 
 # Keep the CRT mode that already produced a complete UWP module. Forcing /MT
 # made the generated nfsmw target abort with 0xc0000409 before packaging.
