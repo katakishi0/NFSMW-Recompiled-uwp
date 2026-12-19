@@ -18,11 +18,13 @@ $Manifest = Join-Path $RepoRoot "uwp/Package.appxmanifest"
 $Assets = Join-Path $RepoRoot "uwp/assets"
 $BuildDir = Resolve-RepoPath $BuildDir
 $OutputDir = Resolve-RepoPath $OutputDir
-$ConfigurationDir = Join-Path $BuildDir $Configuration
+# The UWP preset uses Ninja, which is single-config. Keep Configuration for the
+# command-line contract, but do not append Release/Debug to the artifact path.
+$ConfigurationDir = $BuildDir
 $stage = Join-Path $OutputDir "stage"
 $package = Join-Path $OutputDir "NFSMW-Recompiled-uwp.appx"
 
-cmake --preset uwp-x64 -S $AppDir -B $BuildDir "-DREXSDK_DIR=$SdkDir"
+cmake --preset uwp-x64 -S $AppDir -B $BuildDir "-DREXSDK_DIR=$SdkDir" "-DCMAKE_BUILD_TYPE=$Configuration" "-DNFSMW_EDICION=usa"
 cmake --build $BuildDir --config $Configuration
 
 if (-not (Test-Path -LiteralPath (Join-Path $ConfigurationDir "nfsmw.exe") -PathType Leaf)) {
